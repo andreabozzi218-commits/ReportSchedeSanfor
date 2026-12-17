@@ -1,4 +1,3 @@
-Option Strict On
 Option Explicit On
 
 Imports System
@@ -30,13 +29,13 @@ Module Program
             Dim inizio As DateTime = oggi.AddDays(-1)   ' ieri 00:00
             Dim fine As DateTime = oggi                 ' oggi 00:00
 
-            Dim righe As List(Of SchedaRamRow) = LeggiSchedeRam(inizio, fine)
+            Dim righe As List(Of SchedaSanforRow) = LeggiSchedeSanfor(inizio, fine)
             Dim html As String = GeneraHtml(righe, inizio, fine)
 
             InviaMail(html, inizio, fine, righe.Count)
         Catch ex As Exception
             Try
-                EventLog.WriteEntry("Application", "[ReportSchedeRam] Errore: " & ex.ToString(), EventLogEntryType.Error)
+                EventLog.WriteEntry("Application", "[ReportSchedeSanfor] Errore: " & ex.ToString(), EventLogEntryType.Error)
             Catch
             End Try
         End Try
@@ -51,13 +50,13 @@ Module Program
         Return Convert.ToString(v)
     End Function
 
-    Private Function LeggiSchedeRam(inizio As DateTime, fine As DateTime) As List(Of SchedaRamRow)
-        Dim result As New List(Of SchedaRamRow)()
+    Private Function LeggiSchedeSanfor(inizio As DateTime, fine As DateTime) As List(Of SchedaSanforRow)
+        Dim result As New List(Of SchedaSanforRow)()
 
         Dim q As String =
             "SELECT [Riga], [Versione], [NomeMacchina], [ANARAGSOC], [TESARTDES], " &
-            "       [Codice Bagno], [Codice Bagno2], [Note particolari], [datamodifica], [utente] " &
-            "FROM [SchedeRam(NomeClienteArticoloStato)] " &
+            "       [Note particolari], [datamodifica], [utente] " &
+            "FROM [SchedeSanfor(NomeClienteArticoloStato)] " &
             "WHERE [stato] = 0 " &
             "  AND [datamodifica] >= @Dal " &
             "  AND [datamodifica] <  @Al " &
@@ -71,14 +70,12 @@ Module Program
 
                 Using rd As SqlDataReader = cmd.ExecuteReader()
                     While rd.Read()
-                        Dim r As New SchedaRamRow() With {
+                        Dim r As New SchedaSanforRow() With {
                             .Riga = If(Convert.IsDBNull(rd("Riga")), 0, Convert.ToInt32(rd("Riga"))),
                             .Versione = If(Convert.IsDBNull(rd("Versione")), 0, Convert.ToInt32(rd("Versione"))),
                             .Macchina = S(rd("NomeMacchina")),
                             .Cliente = S(rd("ANARAGSOC")),
                             .Articolo = S(rd("TESARTDES")),
-                            .Bagno1 = S(rd("Codice Bagno")),
-                            .Bagno2 = S(rd("Codice Bagno2")),
                             .NoteParticolari = S(rd("Note particolari")),
                             .Utente = S(rd("utente"))
                         }
@@ -96,7 +93,7 @@ Module Program
         Return result
     End Function
 
-    Private Function GeneraHtml(righe As List(Of SchedaRamRow), inizio As DateTime, fine As DateTime) As String
+    Private Function GeneraHtml(righe As List(Of SchedaSanforRow), inizio As DateTime, fine As DateTime) As String
         Dim sb As New StringBuilder()
 
         sb.AppendLine("<!DOCTYPE html>")
@@ -109,21 +106,18 @@ Module Program
         sb.AppendLine("td { padding: 8px; border: 1px solid #ddd; font-size: 12px; vertical-align: top; }")
         sb.AppendLine("</style></head><body>")
 
-        sb.AppendLine("<h2>Report Schede RAM</h2>")
+        sb.AppendLine("<h2>Report Schede Sanfor</h2>")
         sb.AppendLine($"<p>Periodo: dal {inizio:dd/MM/yyyy HH:mm} al {fine:dd/MM/yyyy HH:mm} - schede: {righe.Count}</p>")
 
         If righe.Count = 0 Then
-            sb.AppendLine("<p><strong>Nessuna scheda RAM creata/modificata nel periodo.</strong></p>")
+            sb.AppendLine("<p><strong>Nessuna scheda Sanfor creata/modificata nel periodo.</strong></p>")
         Else
             sb.AppendLine("<table>")
-            sb.AppendLine("<tr><th>Scheda</th><th>Macchina</th><th>Cliente</th><th>Articolo</th><th>Bagno 1</th><th>Bagno 2</th><th>Note particolari</th><th>Utente</th><th>Data modifica</th></tr>")
+            sb.AppendLine("<tr><th>Scheda</th><th>Macchina</th><th>Cliente</th><th>Articolo</th><th>Note particolari</th><th>Utente</th><th>Data modifica</th></tr>")
 
             For Each r In righe
 
-                ' 16.12.2026 cambiata la funzione del bottone APRI. ora apre tutte le schede ram dell'articolo del cliente, non più la singola scheda ram
-                'Dim link As String = $"{BaseUrlGestionale}/Finissaggio/PopUpSchedaRamSR.aspx?id={r.Riga}&sub={r.Versione}"
-                Dim link As String = $"{BaseUrlGestionale}/Finissaggio/Ram.aspx?cliente={r.Cliente}&articolo={r.Articolo}"
-
+                Dim link As String = $"{BaseUrlGestionale}/Finissaggio/Sanfor.aspx?cliente={r.Cliente}&articolo={r.Articolo}"
 
                 Dim scheda As String = $"{r.Riga}/{r.Versione}"
 
@@ -132,8 +126,6 @@ Module Program
                 sb.AppendLine($"<td>{Enc(r.Macchina)}</td>")
                 sb.AppendLine($"<td>{Enc(r.Cliente)}</td>")
                 sb.AppendLine($"<td>{Enc(r.Articolo)}</td>")
-                sb.AppendLine($"<td>{Enc(r.Bagno1)}</td>")
-                sb.AppendLine($"<td>{Enc(r.Bagno2)}</td>")
                 sb.AppendLine($"<td>{Enc(r.NoteParticolari)}</td>")
                 sb.AppendLine($"<td>{Enc(r.Utente)}</td>")
                 sb.AppendLine($"<td>{r.DataModifica:dd/MM/yyyy HH:mm}</td>")
@@ -167,7 +159,7 @@ Module Program
                     msg.To.Add(New MailAddress(d))
                 Next
 
-                msg.Subject = $"Schede RAM create/modificate - {inizio:dd/MM/yyyy} ({count})"
+                msg.Subject = $"Schede Sanfor create/modificate - {inizio:dd/MM/yyyy} ({count})"
                 msg.IsBodyHtml = True
                 msg.Body = html
 
@@ -178,14 +170,12 @@ Module Program
 
 End Module
 
-Public Class SchedaRamRow
+Public Class SchedaSanforRow
     Public Property Riga As Integer
     Public Property Versione As Integer
     Public Property Macchina As String
     Public Property Cliente As String
     Public Property Articolo As String
-    Public Property Bagno1 As String
-    Public Property Bagno2 As String
     Public Property NoteParticolari As String
     Public Property Utente As String
     Public Property DataModifica As DateTime

@@ -2,7 +2,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "ReportSchedeRam", "ReportSchedeRam.vbproj", "{6D4C1C5E-8A8C-4F6A-9F07-5D6C8A4B2F11}"
+Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "ReportSchedeSanfor", "ReportSchedeSanfor.vbproj", "{6D4C1C5E-8A8C-4F6A-9F07-5D6C8A4B2F11}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

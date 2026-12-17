@@ -1,6 +1,6 @@
-# ReportSchedeRam
+# ReportSchedeSanfor
 
-Programma VB.NET console pianificato giornalmente che invia una mail con le schede RAM create/modificate nel giorno precedente.
+Programma VB.NET console pianificato giornalmente che invia una mail con le schede Sanfor create/modificate nel giorno precedente.
 
 ## Regole implementate
 - Filtro: `stato = 0`
@@ -14,12 +14,10 @@ Programma VB.NET console pianificato giornalmente che invia una mail con le sche
   - mittente: `comunicazioni.finissaggio@europizzi.it`
 
 ## Colonne mail
-- Scheda (Riga/Versione) con link a PopUpSchedaRamSR
+- Scheda (Riga/Versione) con link a Sanfor.aspx
 - Macchina
 - Cliente
 - Articolo
-- Bagno 1
-- Bagno 2
 - Note particolari
 - Utente
 - Data modifica
