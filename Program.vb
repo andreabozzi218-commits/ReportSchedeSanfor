@@ -55,7 +55,7 @@ Module Program
 
         Dim q As String =
             "SELECT [Riga], [Versione], [NomeMacchina], [ANARAGSOC], [TESARTDES], " &
-            "       [Note particolari], [datamodifica], [utente] " &
+            "       [datamodifica], [utente] " &
             "FROM [SchedeSanfor(NomeClienteArticoloStato)] " &
             "WHERE [stato] = 0 " &
             "  AND [datamodifica] >= @Dal " &
@@ -76,7 +76,6 @@ Module Program
                             .Macchina = S(rd("NomeMacchina")),
                             .Cliente = S(rd("ANARAGSOC")),
                             .Articolo = S(rd("TESARTDES")),
-                            .NoteParticolari = S(rd("Note particolari")),
                             .Utente = S(rd("utente"))
                         }
 
@@ -113,7 +112,7 @@ Module Program
             sb.AppendLine("<p><strong>Nessuna scheda Sanfor creata/modificata nel periodo.</strong></p>")
         Else
             sb.AppendLine("<table>")
-            sb.AppendLine("<tr><th>Scheda</th><th>Macchina</th><th>Cliente</th><th>Articolo</th><th>Note particolari</th><th>Utente</th><th>Data modifica</th></tr>")
+            sb.AppendLine("<tr><th>Scheda</th><th>Macchina</th><th>Cliente</th><th>Articolo</th><th>Utente</th><th>Data modifica</th></tr>")
 
             For Each r In righe
 
@@ -126,7 +125,6 @@ Module Program
                 sb.AppendLine($"<td>{Enc(r.Macchina)}</td>")
                 sb.AppendLine($"<td>{Enc(r.Cliente)}</td>")
                 sb.AppendLine($"<td>{Enc(r.Articolo)}</td>")
-                sb.AppendLine($"<td>{Enc(r.NoteParticolari)}</td>")
                 sb.AppendLine($"<td>{Enc(r.Utente)}</td>")
                 sb.AppendLine($"<td>{r.DataModifica:dd/MM/yyyy HH:mm}</td>")
                 sb.AppendLine("</tr>")
@@ -176,7 +174,6 @@ Public Class SchedaSanforRow
     Public Property Macchina As String
     Public Property Cliente As String
     Public Property Articolo As String
-    Public Property NoteParticolari As String
     Public Property Utente As String
     Public Property DataModifica As DateTime
 End Class

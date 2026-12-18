@@ -18,12 +18,8 @@ Programma VB.NET console pianificato giornalmente che invia una mail con le sche
 - Macchina
 - Cliente
 - Articolo
-- Note particolari
 - Utente
 - Data modifica
 
 ## Configurazione
 Aggiorna `App.config`:
-
-```xml
-<add name="GestionaleEP2025" connectionString="..." providerName="System.Data.SqlClient" />
